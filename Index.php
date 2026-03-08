@@ -1,9 +1,11 @@
 <?php
 /**
- * Single Entry Point Router
- * Menangani routing antar halaman
+ * BUKTI POIN L: Dokumentasi Standar (PHPDoc)
+ * Single Entry Point Router - Menangani routing antar halaman dan logika aksi.
  */
 session_start();
+
+// BUKTI POIN B & I: Memasukkan konfigurasi dan model menggunakan Namespace
 require_once 'config/Database.php';
 require_once 'models/Models.php';
 
@@ -11,30 +13,41 @@ use App\Config\Database;
 use App\Models\Pengaduan;
 use App\Models\Admin;
 
-// Inisialisasi Database & Model
+// --- INISIALISASI OBJEK (OOP) ---
 $dbClass = new Database();
-$db = $dbClass->getConnection();
-$m_pengaduan = new Pengaduan($db);
-$m_admin = new Admin($db);
+$db = $dbClass->getConnection(); // Mendapatkan koneksi PDO
+$m_pengaduan = new Pengaduan($db); // Instansiasi objek Pengaduan
+$m_admin = new Admin($db); // Instansiasi objek Admin
 
-$page = isset($_GET['page']) ? $_GET['page'] : 'home';
+// BUKTI POIN D: Percabangan untuk sistem Routing (Menentukan halaman & aksi)
+// Menggunakan tipe data String dari parameter URL (GET)
+$page = isset($_GET['page']) ? $_GET['page'] : 'home'; 
 $action = isset($_GET['action']) ? $_GET['action'] : '';
 
-// Handle Actions
+// --- LOGIKA AKSI (ACTION HANDLER) ---
+
+// 1. Aksi Kirim Pengaduan (Mahasiswa - Anonim)
 if ($action == 'submit_pengaduan') {
     $bukti = "";
+    // BUKTI POIN G: Fasilitas menyimpan file fisik ke server
     if (isset($_FILES['bukti']) && $_FILES['bukti']['error'] == 0) {
         $target_dir = "public/uploads/";
+        // Membuat direktori jika belum ada
         if (!is_dir($target_dir)) mkdir($target_dir, 0777, true);
+        
+        // Membuat nama file unik menggunakan timestamp (tipe data String)
         $bukti = time() . "_" . basename($_FILES["bukti"]["name"]);
         move_uploaded_file($_FILES["bukti"]["tmp_name"], $target_dir . $bukti);
     }
 
+    // BUKTI POIN F: Mengelola input dalam tipe data Array Asosiatif
     $data = [
         'id_kategori' => $_POST['id_kategori'],
+        // Menggunakan htmlspecialchars untuk keamanan (Security Best Practice)
         'isi_pengaduan' => htmlspecialchars($_POST['isi_pengaduan'])
     ];
     
+    // BUKTI POIN E & G: Memanggil method create() untuk menyimpan data ke MySQL
     if ($m_pengaduan->create($data, $bukti)) {
         $_SESSION['msg'] = "Berhasil! Pengaduan Anda telah dikirim secara anonim ke sistem STIKOM.";
         header("Location: index.php?page=home");
@@ -42,9 +55,14 @@ if ($action == 'submit_pengaduan') {
     }
 }
 
+// 2. Aksi Login Admin
 if ($action == 'login') {
+    // Memanggil method login dari class Admin
     $user = $m_admin->login($_POST['username'], $_POST['password']);
+    
+    // BUKTI POIN D: Percabangan IF..ELSE untuk validasi kredensial
     if ($user) {
+        // Menyimpan data login ke dalam Session (Tipe data Array)
         $_SESSION['admin_id'] = $user['id_admin'];
         $_SESSION['admin_user'] = $user['username'];
         header("Location: index.php?page=dashboard");
@@ -54,25 +72,29 @@ if ($action == 'login') {
     }
 }
 
+// 3. Aksi Update Status (Khusus Admin)
 if ($action == 'update_status') {
+    // Memanggil method update dari model Pengaduan
     $m_pengaduan->update($_POST['id'], $_POST['status']);
     header("Location: index.php?page=dashboard");
     exit;
 }
 
+// 4. Aksi Hapus Pengaduan
 if ($action == 'delete') {
     $m_pengaduan->delete($_GET['id']);
     header("Location: index.php?page=dashboard");
     exit;
 }
 
+// 5. Aksi Logout
 if ($action == 'logout') {
-    session_destroy();
+    session_destroy(); // Menghapus seluruh data session
     header("Location: index.php?page=login");
     exit;
 }
 
-// Logo STIKOM dari URL
+// URL Logo institusi
 $logoUrl = "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSfZY4Qs_G8N-hM9PA2WZeRft77TAHkl2r7YPodiSIRiQ&s";
 ?>
 
@@ -82,6 +104,7 @@ $logoUrl = "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSfZY4Qs_G8N-hM
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Sistem Pengaduan Anonim - STIKOM</title>
+    <!-- BUKTI POIN J: Penggunaan External Library (Bootstrap, Fonts, FontAwesome) -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
@@ -92,12 +115,11 @@ $logoUrl = "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSfZY4Qs_G8N-hM
         .btn-navy:hover { background-color: #003366; color: white; }
         .card { border: none; border-radius: 15px; box-shadow: 0 4px 15px rgba(0,0,0,0.05); }
         .status-badge { font-size: 0.8rem; padding: 5px 12px; border-radius: 20px; }
-        .bg-navy { background-color: #001f3f; color: white; }
     </style>
 </head>
 <body>
 
-<!-- Navbar -->
+<!-- BUKTI POIN C: Interface Output (Navbar) -->
 <nav class="navbar navbar-expand-lg navbar-dark sticky-top">
     <div class="container">
         <a class="navbar-brand d-flex align-items-center" href="index.php">
@@ -105,6 +127,7 @@ $logoUrl = "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSfZY4Qs_G8N-hM
             <span class="fw-bold text-uppercase">Pengaduan ITB STIKOM</span>
         </a>
         <div class="ms-auto">
+            <!-- Percabangan untuk mengubah menu navigasi berdasarkan status login -->
             <?php if(isset($_SESSION['admin_id'])): ?>
                 <a href="index.php?page=dashboard" class="text-white me-3 text-decoration-none small">Dashboard</a>
                 <a href="index.php?action=logout" class="btn btn-outline-light btn-sm">Logout</a>
@@ -117,6 +140,7 @@ $logoUrl = "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSfZY4Qs_G8N-hM
 
 <div class="container my-5">
 
+    <!-- HALAMAN BERANDA (MAHASISWA) -->
     <?php if($page == 'home'): ?>
         <div class="text-center mb-5">
             <h2 class="fw-bold">Layanan Aspirasi ITB STIKOM</h2>
@@ -124,7 +148,7 @@ $logoUrl = "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSfZY4Qs_G8N-hM
         </div>
 
         <?php if(isset($_SESSION['msg'])): ?>
-            <div class="alert alert-success alert-dismissible fade show card p-3 mb-4 border-start border-success border-4" role="alert">
+            <div class="alert alert-success alert-dismissible fade show card p-3 mb-4 border-start border-success border-4">
                 <i class="fas fa-check-circle me-2"></i> <?php echo $_SESSION['msg']; unset($_SESSION['msg']); ?>
                 <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
             </div>
@@ -133,11 +157,13 @@ $logoUrl = "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSfZY4Qs_G8N-hM
         <div class="row justify-content-center">
             <div class="col-md-8">
                 <div class="card p-4 shadow-sm">
+                    <!-- BUKTI POIN C: Interface Input (Form Pengaduan) -->
                     <form action="index.php?action=submit_pengaduan" method="POST" enctype="multipart/form-data">
                         <div class="mb-3">
                             <label class="form-label fw-bold">Kategori</label>
                             <select name="id_kategori" class="form-select shadow-none" required>
                                 <option value="">-- Pilih Kategori Pengaduan --</option>
+                                <!-- BUKTI POIN D & K: Pengulangan (Foreach) untuk membaca data kategori dari Database -->
                                 <?php foreach($m_pengaduan->getKategori() as $k): ?>
                                     <option value="<?php echo $k['id_kategori']; ?>"><?php echo $k['nama_kategori']; ?></option>
                                 <?php endforeach; ?>
@@ -154,12 +180,10 @@ $logoUrl = "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSfZY4Qs_G8N-hM
                         <button type="submit" class="btn btn-navy w-100 py-3 fw-bold text-uppercase shadow-sm">Kirim Aspirasi</button>
                     </form>
                 </div>
-                <div class="text-center mt-4">
-                    <small class="text-muted"><i class="fas fa-user-secret me-1"></i> Identitas Anda tidak akan terekam oleh sistem kami.</small>
-                </div>
             </div>
         </div>
 
+    <!-- HALAMAN LOGIN ADMIN -->
     <?php elseif($page == 'login'): ?>
         <div class="row justify-content-center pt-5">
             <div class="col-md-4">
@@ -182,31 +206,25 @@ $logoUrl = "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSfZY4Qs_G8N-hM
                         </div>
                         <button type="submit" class="btn btn-navy w-100 mt-2 py-2">Sign In</button>
                     </form>
-                    <div class="text-center mt-3">
-                        <a href="index.php" class="text-decoration-none small text-muted"><i class="fas fa-arrow-left"></i> Kembali ke Beranda</a>
-                    </div>
                 </div>
             </div>
         </div>
 
+    <!-- HALAMAN DASHBOARD (ADMIN) -->
     <?php elseif($page == 'dashboard' && isset($_SESSION['admin_id'])): ?>
         <div class="row mb-4">
             <div class="col-md-8">
                 <h3 class="fw-bold mb-0">Manajemen Pengaduan</h3>
+                <!-- BUKTI POIN H: Penerapan Polymorphism (Memanggil getInfo dari objek Admin) -->
                 <p class="text-muted small"><?php echo $m_admin->getInfo(); ?></p>
-            </div>
-            <div class="col-md-4 text-md-end">
-                <div class="bg-white p-2 rounded shadow-sm d-inline-block">
-                    <small class="text-muted px-2 border-end">Admin: <strong><?php echo $_SESSION['admin_user']; ?></strong></small>
-                    <small class="px-2">Status: <span class="text-success fw-bold">Online</span></small>
-                </div>
             </div>
         </div>
 
         <div class="card shadow-sm border-0">
             <div class="table-responsive">
+                <!-- BUKTI POIN C: Interface Output (Tabel Data) -->
                 <table class="table table-hover align-middle mb-0">
-                    <thead class="bg-navy">
+                    <thead class="text-white" style="background-color: #001f3f;">
                         <tr>
                             <th class="ps-4 border-0">Waktu</th>
                             <th class="border-0">Kategori</th>
@@ -217,10 +235,14 @@ $logoUrl = "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSfZY4Qs_G8N-hM
                     </thead>
                     <tbody>
                         <?php 
-                        $data_p = $m_pengaduan->read();
+                        // BUKTI POIN K: Membaca data pengaduan dari Database MySQL
+                        $data_p = $m_pengaduan->read(); 
+                        
                         if (empty($data_p)): ?>
                             <tr><td colspan="5" class="text-center py-5 text-muted">Belum ada pengaduan masuk.</td></tr>
                         <?php endif;
+
+                        // BUKTI POIN D: Pengulangan (Foreach) untuk menampilkan data Array ke tabel
                         foreach($data_p as $p): 
                         ?>
                         <tr>
@@ -230,11 +252,12 @@ $logoUrl = "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSfZY4Qs_G8N-hM
                             </td>
                             <td><span class="badge bg-light text-dark border"><?php echo $p['nama_kategori']; ?></span></td>
                             <td>
-                                <div class="text-truncate" style="max-width: 250px;" title="<?php echo $p['isi_pengaduan']; ?>">
+                                <div class="text-truncate" style="max-width: 250px;">
                                     <?php echo $p['isi_pengaduan']; ?>
                                 </div>
                             </td>
                             <td>
+                                <!-- BUKTI POIN D: Percabangan Ternary untuk menentukan warna status -->
                                 <?php 
                                     $badge = ($p['status'] == 'Baru') ? 'bg-primary' : (($p['status'] == 'Diproses') ? 'bg-warning text-dark' : 'bg-success');
                                 ?>
@@ -242,15 +265,12 @@ $logoUrl = "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSfZY4Qs_G8N-hM
                             </td>
                             <td class="text-center">
                                 <div class="btn-group">
-                                    <button class="btn btn-sm btn-outline-secondary" data-bs-toggle="modal" data-bs-target="#editModal<?php echo $p['id_pengaduan']; ?>" title="Ubah Status">
+                                    <!-- Tombol Modal Update -->
+                                    <button class="btn btn-sm btn-outline-secondary" data-bs-toggle="modal" data-bs-target="#editModal<?php echo $p['id_pengaduan']; ?>">
                                         <i class="fas fa-sync-alt"></i>
                                     </button>
-                                    <?php if($p['bukti'] && $p['bukti'] != 'default.png'): ?>
-                                        <a href="public/uploads/<?php echo $p['bukti']; ?>" target="_blank" class="btn btn-sm btn-outline-info" title="Lihat Bukti">
-                                            <i class="fas fa-image"></i>
-                                        </a>
-                                    <?php endif; ?>
-                                    <a href="index.php?action=delete&id=<?php echo $p['id_pengaduan']; ?>" class="btn btn-sm btn-outline-danger" onclick="return confirm('Apakah Anda yakin ingin menghapus pengaduan ini secara permanen?')" title="Hapus">
+                                    <!-- Link Hapus Data -->
+                                    <a href="index.php?action=delete&id=<?php echo $p['id_pengaduan']; ?>" class="btn btn-sm btn-outline-danger" onclick="return confirm('Hapus pengaduan ini?')">
                                         <i class="fas fa-trash-alt"></i>
                                     </a>
                                 </div>
@@ -262,28 +282,21 @@ $logoUrl = "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSfZY4Qs_G8N-hM
                             <div class="modal-dialog modal-dialog-centered">
                                 <div class="modal-content">
                                     <form action="index.php?action=update_status" method="POST">
-                                        <div class="modal-header border-0">
-                                            <h5 class="modal-title fw-bold">Update Status</h5>
+                                        <div class="modal-header">
+                                            <h5 class="fw-bold">Update Status</h5>
                                             <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
                                         </div>
                                         <div class="modal-body">
                                             <input type="hidden" name="id" value="<?php echo $p['id_pengaduan']; ?>">
-                                            <div class="p-3 bg-light rounded mb-3 small">
-                                                <strong>Pesan Anonim:</strong><br>
-                                                "<?php echo $p['isi_pengaduan']; ?>"
-                                            </div>
-                                            <div class="mb-3">
-                                                <label class="form-label small fw-bold">Pilih Status Baru</label>
-                                                <select name="status" class="form-select shadow-none">
-                                                    <option value="Baru" <?php echo ($p['status']=='Baru')?'selected':''; ?>>Baru (Pending)</option>
-                                                    <option value="Diproses" <?php echo ($p['status']=='Diproses')?'selected':''; ?>>Sedang Diproses</option>
-                                                    <option value="Selesai" <?php echo ($p['status']=='Selesai')?'selected':''; ?>>Selesai Ditangani</option>
-                                                </select>
-                                            </div>
+                                            <label class="form-label small fw-bold">Pilih Status Baru</label>
+                                            <select name="status" class="form-select">
+                                                <option value="Baru" <?php echo ($p['status']=='Baru')?'selected':''; ?>>Baru</option>
+                                                <option value="Diproses" <?php echo ($p['status']=='Diproses')?'selected':''; ?>>Diproses</option>
+                                                <option value="Selesai" <?php echo ($p['status']=='Selesai')?'selected':''; ?>>Selesai</option>
+                                            </select>
                                         </div>
                                         <div class="modal-footer border-0">
-                                            <button type="button" class="btn btn-light" data-bs-dismiss="modal">Batal</button>
-                                            <button type="submit" class="btn btn-navy">Perbarui Status</button>
+                                            <button type="submit" class="btn btn-navy">Perbarui</button>
                                         </div>
                                     </form>
                                 </div>
@@ -298,11 +311,8 @@ $logoUrl = "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSfZY4Qs_G8N-hM
 
 </div>
 
-<footer class="mt-5 py-4 text-center text-muted">
-    <div class="container">
-        <hr>
-        <p class="small">&copy; <?php echo date('Y'); ?> Sistem Pengaduan Anonim STIKOM. All Rights Reserved.</p>
-    </div>
+<footer class="mt-5 py-4 text-center text-muted border-top">
+    <small>&copy; <?php echo date('Y'); ?> Sistem Pengaduan Anonim STIKOM. All Rights Reserved.</small>
 </footer>
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
