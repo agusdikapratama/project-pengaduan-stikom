@@ -1,92 +1,92 @@
 Sistem Pengaduan Kritik & Saran Anonim (ITB STIKOM)
 
-Sistem ini adalah aplikasi web fullstack yang dirancang untuk memungkinkan mahasiswa menyampaikan aspirasi, kritik, dan saran kepada pihak kampus secara Anonim. Program ini dibangun menggunakan PHP dengan paradigma Pemrograman Berorientasi Objek (OOP) dan database MySQL.
+Dokumentasi ini menjelaskan mengenai aplikasi web sistem pengaduan yang dirancang untuk memfasilitasi mahasiswa ITB STIKOM dalam menyampaikan aspirasi secara anonim. Program ini dibangun menggunakan bahasa pemrograman PHP dengan arsitektur Pemrograman Berorientasi Objek (OOP) dan penyimpanan data MySQL.
 
-// Fitur Utama
+Fitur Utama
 
-// Mahasiswa (Tanpa Login)
+Antarmuka Mahasiswa (Tanpa Login)
 
-Kirim Pengaduan: Form input pengaduan yang mudah digunakan dan responsif.
+Kirim Pengaduan: Formulir input pengaduan yang responsif untuk berbagai perangkat.
 
-Pilih Kategori: Dropdown kategori pengaduan yang dinamis dari database (Fasilitas, Akademik, dll).
+Pilih Kategori: Menu dropdown kategori yang bersifat dinamis, diambil langsung dari database (Fasilitas, Akademik, dll).
 
-Upload Bukti: Fitur opsional untuk melampirkan foto bukti pengaduan.
+Upload Bukti: Fitur opsional untuk melampirkan berkas gambar sebagai pendukung laporan.
 
-Anonimitas: Sistem tidak merekam identitas pengguna (IP/User Agent) demi menjaga privasi pelapor.
+Anonimitas: Sistem dikembangkan tanpa merekam data identitas personal (seperti IP Address atau User Agent) guna menjaga privasi pelapor.
 
-// Administrator (Login Required)
+Panel Administrator (Autentikasi)
 
-Login Admin: Autentikasi aman untuk mengakses data internal kampus.
+Login Admin: Sistem login dengan autentikasi aman untuk membatasi akses ke data internal.
 
-Dashboard Modern: Tampilan manajemen pengaduan yang rapi dengan indikator status berwarna.
+Dashboard Manajemen: Tampilan daftar pengaduan yang terorganisir dengan indikator status berbasis warna.
 
-Update Status: Kemampuan untuk memperbarui progres penanganan (Baru, Diproses, Selesai).
+Update Status: Fitur untuk memperbarui progres penanganan pengaduan (Status: Baru, Diproses, Selesai).
 
-Delete Data: Menghapus data pengaduan yang sudah tidak relevan atau bersifat spam.
+Hapus Data: Otoritas admin untuk menghapus pengaduan yang tidak relevan atau bersifat spam.
 
-// Teknologi yang Digunakan
+Teknologi yang Digunakan
 
-Bahasa: PHP 8.x (Menerapkan Standard OOP)
+Bahasa Pemrograman: PHP 8.x (Standard OOP)
 
-Database: MySQL (MariaDB)
+Basis Data: MySQL / MariaDB
 
 UI Framework: Bootstrap 5 (Responsive Layout)
 
-Icons: FontAwesome 6 (Visual Identifiers)
+Ikonografi: FontAwesome 6
 
-Fonts: Google Fonts (Poppins)
+Tipografi: Google Fonts (Poppins)
 
-Library: PDO (PHP Data Objects) untuk keamanan dari SQL Injection.
+Koneksi Database: PDO (PHP Data Objects) untuk perlindungan dari SQL Injection.
 
-//Struktur Folder Proyek
+Struktur Folder Proyek
 
 pengaduan-stikom/
 ├── config/
-│   └── Database.php      # Kelas koneksi database (PDO)
+│   └── Database.php      # Konfigurasi koneksi database menggunakan PDO
 ├── models/
-│   └── Models.php        # Logika bisnis (Interface, Parent Class, Inheritance)
+│   └── Models.php        # Implementasi Logika Bisnis (Interface, Class, Inheritance)
 ├── public/
-│   └── uploads/          # Direktori penyimpanan file bukti (image)
-├── database.sql          # Skrip SQL untuk struktur tabel dan data awal
-└── index.php             # Main router dan antarmuka pengguna
+│   └── uploads/          # Direktori penyimpanan file bukti pengaduan
+├── database.sql          # Struktur tabel dan data awal database
+└── index.php             # Router utama dan antarmuka pengguna (View)
 
 
-//Cara Instalasi (XAMPP)
+Panduan Instalasi (XAMPP)
 
-Ekstrak/Salin Folder: Letakkan folder proyek di dalam direktori C:\xampp\htdocs\.
+Salin Direktori: Pindahkan folder proyek ke dalam direktori C:\xampp\htdocs\.
 
-Persiapan Database:
+Konfigurasi Database:
 
-Jalankan Apache dan MySQL melalui XAMPP Control Panel.
+Jalankan modul Apache dan MySQL pada XAMPP Control Panel.
 
-Buka browser dan akses http://localhost/phpmyadmin/.
+Akses http://localhost/phpmyadmin/ melalui browser.
 
 Buat database baru dengan nama db_pengaduan_kampus.
 
-Gunakan fitur Import untuk mengunggah file database.sql.
+Lakukan Import file database.sql ke dalam database tersebut.
 
-Jalankan Program:
+Eksekusi Program:
 
-Akses http://localhost/pengaduan-stikom/ pada browser Anda.
+Buka browser dan akses URL: http://localhost/pengaduan-stikom/.
 
-// Akses Login Admin
+Akses Login Admin
 
 Username: admin
 
-Password: password (Sudah terenkripsi di database menggunakan password_hash)
+Password: password (Tersimpan dengan enkripsi password_hash pada database)
 
-//Konsep OOP yang Diterapkan
+Konsep OOP yang Diterapkan
 
-Aplikasi ini memenuhi kriteria kompetensi pemrograman berorientasi objek:
+Proyek ini telah menerapkan prinsip-prinsip pemrograman berorientasi objek sebagai berikut:
 
-Interface: CrudInterface sebagai kontrak standar operasi data.
+Interface: Penggunaan CrudInterface sebagai kontrak standar untuk operasi pengolahan data.
 
-Inheritance: class Admin extends User untuk pewarisan sifat.
+Inheritance: Implementasi class Admin extends User untuk pewarisan properti dan metode.
 
-Polymorphism: Overriding method getInfo() untuk spesialisasi informasi user.
+Polymorphism: Overriding metode getInfo() untuk menyesuaikan informasi berdasarkan peran user.
 
-Encapsulation: Penggunaan modifier private, protected, dan public.
+Encapsulation: Penerapan modifier akses private, protected, dan public untuk keamanan data dalam class.
 
-Namespace: Organisasi kode ke dalam App\Config dan App\Models.
+Namespace: Pengorganisasian class ke dalam App\Config dan App\Models guna menghindari konflik penamaan.
 
 © 2026 ITB STIKOM - Sistem Pengaduan Anonim
